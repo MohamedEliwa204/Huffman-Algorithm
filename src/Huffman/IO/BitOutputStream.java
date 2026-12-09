@@ -44,23 +44,38 @@ public class BitOutputStream extends OutputStream implements AutoCloseable{
     }
 
     public void writeBits(int howManyBits, int value) throws IOException {
-        if (closed) {
-            throw new IOException("Stream is closed");
-        }
         if (howManyBits < 0 || howManyBits > 32) {
             throw new IllegalArgumentException("howManyBits must be between 0 and 32");
         }
-        while(howManyBits > 0){
+        writeBits(howManyBits, (long) value);
+    }
+
+    public void writeBits(int howManyBits, long value) throws IOException {
+        if (closed) {
+            throw new IOException("Stream is closed");
+        }
+        if (howManyBits < 0 || howManyBits > 64) {
+            throw new IllegalArgumentException("howManyBits must be between 0 and 64");
+        }
+        while (howManyBits > 0) {
             howManyBits--;
-            int bit = (value >> howManyBits) & 1;
+            int bit = (int) ((value >>> howManyBits) & 1L);
             remainingBits--;
             currentByte = currentByte | (bit << remainingBits);
-            if (remainingBits == 0){
+            if (remainingBits == 0) {
                 out.write(currentByte);
                 currentByte = 0;
                 remainingBits = 8;
             }
         }
+    }
+
+    public void writeInt(int value) throws IOException {
+        writeBits(32, value);
+    }
+
+    public void writeLong(long value) throws IOException {
+        writeBits(64, value);
     }
     private void writeEofFooter() throws IOException {
         int bitsInBuffer = 8 - remainingBits;

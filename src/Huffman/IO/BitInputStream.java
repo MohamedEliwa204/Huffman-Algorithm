@@ -1,5 +1,7 @@
 package Huffman.IO;
 
+import Huffman.model.Symbol;
+
 import java.io.*;
 
 public class BitInputStream extends InputStream implements AutoCloseable{
@@ -33,7 +35,7 @@ public class BitInputStream extends InputStream implements AutoCloseable{
             throw new IOException("Stream is closed");
         }
         if (howManyBits < 0 || howManyBits > 31) {
-            throw new IllegalArgumentException("howManyBits must be between 0 and 32");
+            throw new IllegalArgumentException("howManyBits must be between 0 and 31");
         }
         int result = 0;
         while( howManyBits > 0){
@@ -48,6 +50,30 @@ public class BitInputStream extends InputStream implements AutoCloseable{
             int bit = (currentByte >> remainingBits) & 1;
             result = (result << 1) | bit;
             howManyBits--;
+        }
+        return result;
+    }
+
+    public int readInt() throws IOException {
+        int result = 0;
+        for (int i = 0; i < 4; i++) {
+            int b = readBits(8);
+            if (b == -1) {
+                throw new EOFException("Unexpected EOF while reading 32-bit int");
+            }
+            result = (result << 8) | b;
+        }
+        return result;
+    }
+
+    public long readLong() throws IOException {
+        long result = 0L;
+        for (int i = 0; i < 8; i++) {
+            int b = readBits(8);
+            if (b == -1) {
+                throw new EOFException("Unexpected EOF while reading 64-bit long");
+            }
+            result = (result << 8) | b;
         }
         return result;
     }

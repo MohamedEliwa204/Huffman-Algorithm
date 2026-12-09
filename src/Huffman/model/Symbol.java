@@ -37,6 +37,13 @@ public final class Symbol {
     public void writeTo(OutputStream out) throws IOException {
         out.write(bytes);
     }
+
+    public void writeTo(OutputStream out, int length) throws IOException {
+        if (length < 0 || length > bytes.length) {
+            throw new IllegalArgumentException("Invalid length: " + length + " (symbol length=" + bytes.length + ")");
+        }
+        out.write(bytes, 0, length);
+    }
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
