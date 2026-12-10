@@ -16,7 +16,7 @@ public class Main {
         Path outputPath = buildOutputPath(inputPath);
         try {
             int[][] activities = readInput(inputPath);
-            long maxWeight = Solve.maxWeight(activities);
+            long maxWeight = Solve2.maxWeight(activities);
             Files.writeString(outputPath, String.valueOf(maxWeight));
         } catch (IOException e) {
             System.err.println("File error: " + e.getMessage());
